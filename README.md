@@ -53,7 +53,7 @@ git clone -n --depth=1 --filter=tree:0 https://github.com/payloadcms/payload my-
 
 ### Development
 
-Use Node.js 22.23.4+ or 24.22.1+ and pnpm 9 or 10. The app uses Payload 3.92.0,
+Use Node.js 22.23.5+ or 24.22.3+ and pnpm 9 or 10. The app uses Payload 3.94.2,
 Next.js 16, and React 19.3. Development and production builds explicitly use
 Webpack to preserve the existing Payload and custom webpack configuration.
 Static generation uses one worker and one page at a time to avoid concurrent
