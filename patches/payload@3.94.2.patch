@@ -1,0 +1,31 @@
+diff --git a/dist/auth/strategies/local/generatePasswordSaltHash.js b/dist/auth/strategies/local/generatePasswordSaltHash.js
+index 1016b9166c31d61171213bcda1dda88b2788cef7..30332b17c6ff06a9c43476a98ac9c0d32bd92620 100644
+--- a/dist/auth/strategies/local/generatePasswordSaltHash.js
++++ b/dist/auth/strategies/local/generatePasswordSaltHash.js
+@@ -11,6 +11,11 @@ export const supportedPasswordHashIterations = Object.keys(passwordHashPrefixes)
+ const passwordHashKeyLength = 32;
+ const legacyPasswordHashIterations = 25000;
+ const legacyPasswordHashKeyLength = 512;
++// Not upstream (suhtleja's patches/payload@3.94.2.patch): hashes created by this project's
++// earlier patch (a backport of the unmerged payloadcms/payload#18461) embed their parameters.
++// They are verified with them and, as they never match a current prefix, rehashed on the next
++// login. Drop the patch once no `pbkdf2-sha256-v2-` hashes remain (see the README).
++const embeddedParametersHashRegex = /^pbkdf2-sha256-v2-i(\d+)-l(\d+):([0-9a-f]+)$/;
+ export const generatePasswordSaltHash = async ({ collection, isPasswordAuthenticated, password: passwordToSet, req })=>{
+     if (!isPasswordAuthenticated) {
+         const validationResult = password(passwordToSet, {
+@@ -72,6 +77,14 @@ export const getPasswordHashParameters = (hash)=>{
+             };
+         }
+     }
++    const [, embeddedIterations, embeddedKeyLength, embeddedHash] = embeddedParametersHashRegex.exec(hash) ?? [];
++    if (embeddedIterations && embeddedKeyLength && embeddedHash) {
++        return {
++            hash: embeddedHash,
++            iterations: Number(embeddedIterations),
++            keyLength: Number(embeddedKeyLength)
++        };
++    }
+     return {
+         hash,
+         iterations: legacyPasswordHashIterations,

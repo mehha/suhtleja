@@ -100,27 +100,28 @@ Reference: [Payload 3.90.0 release notes](https://github.com/payloadcms/payload/
 Payload 3.90+ hashes new passwords with 600,000 PBKDF2 iterations, but Cloudflare
 Workers rejects more than 100,000, so registration and password changes failed in
 production ([payload#18274](https://github.com/payloadcms/payload/issues/18274)).
-`patches/payload@3.92.0.patch` backports the upstream fix
-([payload#19074](https://github.com/payloadcms/payload/pull/19074), merged to 3.x after
-3.92.1): the `auth.passwordHashIterations` option, which `src/payload.config.ts` sets to
+Payload 3.93.0 added the fix
+([payload#19074](https://github.com/payloadcms/payload/pull/19074); `patches/payload@3.92.0.patch`
+backported it until then): the `auth.passwordHashIterations` option, which `src/payload.config.ts` sets to
 `100000` so Node.js and Workers both create `pbkdf2-sha256-100k-v1:…` hashes. Older
 hashes are rehashed on the next login. A 600,000-iteration hash can't be verified on
 Workers, so login reports that the user must reset their password.
 `tests/int/password-hashing.int.spec.ts` covers it.
 
-The patch also verifies `pbkdf2-sha256-v2-i100000-l32:…` hashes, created between
-2026-10-24 and 2026-11-02 by an earlier version of this patch (a backport of the unmerged
-[payload#18461](https://github.com/payloadcms/payload/pull/18461)), and rehashes them on
-login. Upstream Payload does not read that format. When upgrading Payload to a release
-that includes #19074, keep the config option and check how many remain:
+`patches/payload@3.94.2.patch` verifies `pbkdf2-sha256-v2-i100000-l32:…` hashes, created
+between 2026-10-24 and 2026-11-02 by an earlier version of the 3.92.0 patch (a backport of the
+unmerged [payload#18461](https://github.com/payloadcms/payload/pull/18461)), and rehashes them
+on login. Upstream Payload does not read that format; one such hash remained on 2026-11-29.
+Check how many remain:
 
 ```bash
 pnpm wrangler d1 execute D1 --remote --command "SELECT count(*) FROM users WHERE hash LIKE 'pbkdf2-sha256-v2-%'"
 ```
 
-If none remain, drop the patch. Otherwise keep only the v2 part of the patch
-(`pnpm patch payload@<version>`), or accept that those users must reset their password.
-pnpm fails the install while the patch targets an old version.
+If none remain, drop the patch (the file and `pnpm.patchedDependencies` in `package.json`).
+Otherwise, when upgrading Payload, recreate it for the new version (`pnpm patch
+payload@<version>`, then `pnpm patch-commit`), or accept that those users must reset their
+password. pnpm fails the install while the patch targets an old version.
 
 Next 16 cache invalidation hooks use `revalidateTag(tag, 'max')`, matching the
 Payload website template's stale-while-revalidate behavior. Its ESLint preset also
