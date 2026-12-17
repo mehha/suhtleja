@@ -6,7 +6,7 @@ index 1016b9166c31d61171213bcda1dda88b2788cef7..30332b17c6ff06a9c43476a98ac9c0d3
  const passwordHashKeyLength = 32;
  const legacyPasswordHashIterations = 25000;
  const legacyPasswordHashKeyLength = 512;
-+// Not upstream (suhtleja's patches/payload@3.94.2.patch): hashes created by this project's
++// Not upstream (suhtleja's patches/payload@3.97.0.patch): hashes created by this project's
 +// earlier patch (a backport of the unmerged payloadcms/payload#18461) embed their parameters.
 +// They are verified with them and, as they never match a current prefix, rehashed on the next
 +// login. Drop the patch once no `pbkdf2-sha256-v2-` hashes remain (see the README).

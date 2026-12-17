@@ -53,7 +53,7 @@ git clone -n --depth=1 --filter=tree:0 https://github.com/payloadcms/payload my-
 
 ### Development
 
-Use Node.js 22.23.5+ or 24.22.3+ and pnpm 9 or 10. The app uses Payload 3.94.2,
+Use Node.js 22.23.5+ or 24.22.3+ and pnpm 9 or 10. The app uses Payload 3.97.0,
 Next.js 16, and React 19.3. Development and production builds explicitly use
 Webpack to preserve the existing Payload and custom webpack configuration.
 Static generation uses one worker and one page at a time to avoid concurrent
@@ -108,7 +108,7 @@ hashes are rehashed on the next login. A 600,000-iteration hash can't be verifie
 Workers, so login reports that the user must reset their password.
 `tests/int/password-hashing.int.spec.ts` covers it.
 
-`patches/payload@3.94.2.patch` verifies `pbkdf2-sha256-v2-i100000-l32:…` hashes, created
+`patches/payload@3.97.0.patch` verifies `pbkdf2-sha256-v2-i100000-l32:…` hashes, created
 between 2026-10-24 and 2026-11-02 by an earlier version of the 3.92.0 patch (a backport of the
 unmerged [payload#18461](https://github.com/payloadcms/payload/pull/18461)), and rehashes them
 on login. Upstream Payload does not read that format; one such hash remained on 2026-11-29.
